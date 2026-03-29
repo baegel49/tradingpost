@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploratores Trading Post</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-raised: #1c1c1c;
+    --border: #2a2a2a;
+    --border-bright: #3a3a3a;
+    --text: #c8c0b0;
+    --text-dim: #6a6358;
+    --text-bright: #e8e0d0;
+    --amber: #d4a030;
+    --amber-dim: #7a5c1a;
+    --amber-glow: #d4a03040;
+    --red: #a03030;
+    --green: #30a048;
+    --blue: #3070b0;
+    --common: #8a8a7a;
+    --rare: #c0a040;
+    --illegal: #a04040;
+    --exclusive: #6a40a0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Chakra Petch', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      transparent, transparent 2px,
+      rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+
+  .header {
+    text-align: center;
+    padding: 32px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .header::before {
+    content: '◆ ◆ ◆';
+    display: block;
+    color: var(--amber-dim);
+    font-size: 8px;
+    letter-spacing: 8px;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(22px, 5vw, 34px);
+    color: var(--amber);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px var(--amber-glow);
+    margin-bottom: 4px;
+  }
+
+  .header .subtitle {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  button, select {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  button:hover { border-color: var(--amber); color: var(--amber); }
+  button.active { border-color: var(--amber); color: var(--amber); background: rgba(212, 160, 48, 0.08); }
+  button.danger { border-color: var(--red); color: var(--red); }
+  button.danger:hover { background: rgba(160, 48, 48, 0.12); }
+  button.small { padding: 3px 8px; font-size: 11px; }
+
+  .week-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 15px;
+    color: var(--text-bright);
+    letter-spacing: 2px;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .week-date {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: -4px;
+    margin-bottom: 20px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .toolbar-spacer { flex: 1; }
+
+  .status-bar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    flex-wrap: wrap;
+  }
+
+  .status-bar .stat-val { color: var(--amber); }
+
+  .category { margin-bottom: 20px; }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .category-header:hover { background: var(--surface-raised); }
+
+  .category-header h2 {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--amber);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    flex: 1;
+  }
+
+  .category-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .category-toggle {
+    font-size: 10px;
+    color: var(--text-dim);
+    transition: transform 0.2s;
+  }
+
+  .category-header.collapsed .category-toggle { transform: rotate(-90deg); }
+
+  .item-list { border: 1px solid var(--border); }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  .item-row.has-actions { grid-template-columns: 1fr auto auto auto; }
+
+  .item-row:last-child { border-bottom: none; }
+  .item-row:hover { background: var(--surface); }
+
+  .item-name { font-size: 13px; color: var(--text-bright); }
+
+  .item-rarity {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border: 1px solid;
+  }
+
+  .rarity-common { color: var(--common); border-color: var(--common); }
+  .rarity-rare { color: var(--rare); border-color: var(--rare); }
+  .rarity-illegal { color: var(--illegal); border-color: var(--illegal); }
+
+  .item-cost {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--amber);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .item-actions { display: flex; gap: 4px; }
+
+  .item-row.sold-out { opacity: 0.35; }
+  .item-row.sold-out .item-name { text-decoration: line-through; }
+
+  .empty-msg {
+    padding: 16px;
+    text-align: center;
+    color: var(--text-dim);
+    font-style: italic;
+    font-size: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .add-panel {
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .add-panel select {
+    flex: 1;
+    min-width: 180px;
+    padding: 6px 10px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .add-panel select option { background: var(--bg); color: var(--text); }
+
+  .override-notice {
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    border: 1px solid var(--red);
+    background: rgba(160, 48, 48, 0.08);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--red);
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .modal h3 {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--amber);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .modal p {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  .modal textarea {
+    width: 100%;
+    height: 200px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    padding: 10px;
+    resize: vertical;
+    margin-bottom: 12px;
+  }
+
+  .modal-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+
+  .footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  .hidden { display: none; }
+
+  @media (max-width: 600px) {
+    .container { padding: 16px 12px; }
+    .item-row, .item-row.has-actions { grid-template-columns: 1fr auto auto; gap: 8px; }
+    .item-rarity { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Exploratores Trading Post</h1>
+    <div class="subtitle">The Lost Reaches &mdash; Forward Camp Supply Manifest</div>
+  </div>
+
+  <div class="week-nav">
+    <button onclick="changeWeek(-1)">&larr; PREV</button>
+    <div class="week-label" id="weekLabel">WEEK 1</div>
+    <button onclick="changeWeek(1)">NEXT &rarr;</button>
+  </div>
+  <div class="week-date" id="weekDate"></div>
+
+  <div class="toolbar">
+    <button id="editToggle" onclick="toggleEdit()">EDIT MODE</button>
+    <button id="rerollBtn" class="hidden" onclick="rerollWeek()">REROLL STOCK</button>
+    <button id="resetBtn" class="hidden danger" onclick="resetWeek()">RESET WEEK</button>
+    <div class="toolbar-spacer"></div>
+    <button onclick="showExport()">EXPORT</button>
+    <button onclick="showImport()">IMPORT</button>
+  </div>
+
+  <div id="overrideNotice" class="override-notice hidden"></div>
+
+  <div id="addPanel" class="add-panel hidden">
+    <select id="addItemSelect">
+      <option value="">— Add item to this week —</option>
+    </select>
+    <button onclick="addSelectedItem()">ADD</button>
+  </div>
+
+  <div class="status-bar" id="statusBar"></div>
+
+  <div id="stockDisplay"></div>
+
+  <div class="footer">SUPPLY MANIFEST AUTO-GENERATED &middot; SUBJECT TO ARBITRATOR OVERRIDE</div>
+</div>
+
+<div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// =============================================================================
+// CONFIG
+// =============================================================================
+
+const CONFIG = {
+  campaignStartDate: "2026-04-06",
+  stockPerWeek: 14,
+  commonWeight: 6,
+  rareWeight: 3,
+  illegalWeight: 1,
+};
+
+// =============================================================================
+// ITEM DATABASE
+// =============================================================================
+
+const ITEMS = [
+  { name: "Stub Gun", cost: 5, rarity: "Common", category: "Pistols" },
+  { name: "Autopistol", cost: 10, rarity: "Common", category: "Pistols" },
+  { name: "Laspistol", cost: 10, rarity: "Common", category: "Pistols" },
+  { name: "Hand Flamer", cost: 75, rarity: "Rare", category: "Pistols" },
+  { name: "Bolt Pistol", cost: 45, rarity: "Rare", category: "Pistols" },
+  { name: "Plasma Pistol", cost: 50, rarity: "Rare", category: "Pistols" },
+  { name: "Stub Gun (Dumdum Rounds)", cost: 15, rarity: "Common", category: "Pistols" },
+  { name: "Needle Pistol", cost: 25, rarity: "Rare", category: "Pistols" },
+  { name: "Web Pistol", cost: 80, rarity: "Rare", category: "Pistols" },
+
+  { name: "Autogun", cost: 15, rarity: "Common", category: "Basic Weapons" },
+  { name: "Lasgun", cost: 15, rarity: "Common", category: "Basic Weapons" },
+  { name: "Shotgun (Solid & Scatter)", cost: 30, rarity: "Common", category: "Basic Weapons" },
+  { name: "Combat Shotgun (Salvo & Shredder)", cost: 60, rarity: "Rare", category: "Basic Weapons" },
+  { name: "Boltgun", cost: 55, rarity: "Rare", category: "Basic Weapons" },
+  { name: "Sawn-off Shotgun", cost: 15, rarity: "Common", category: "Basic Weapons" },
+
+  { name: "Flamer", cost: 140, rarity: "Rare", category: "Special Weapons" },
+  { name: "Grenade Launcher (Frag & Krak)", cost: 65, rarity: "Rare", category: "Special Weapons" },
+  { name: "Meltagun", cost: 135, rarity: "Rare", category: "Special Weapons" },
+  { name: "Plasma Gun", cost: 100, rarity: "Rare", category: "Special Weapons" },
+  { name: "Long Rifle", cost: 30, rarity: "Rare", category: "Special Weapons" },
+  { name: "Grav Gun", cost: 120, rarity: "Rare", category: "Special Weapons" },
+
+  { name: "Heavy Stubber", cost: 130, rarity: "Rare", category: "Heavy Weapons" },
+  { name: "Heavy Bolter", cost: 160, rarity: "Rare", category: "Heavy Weapons" },
+  { name: "Mining Laser", cost: 125, rarity: "Rare", category: "Heavy Weapons" },
+  { name: "Heavy Flamer", cost: 195, rarity: "Rare", category: "Heavy Weapons" },
+  { name: "Missile Launcher (Frag & Krak)", cost: 165, rarity: "Rare", category: "Heavy Weapons" },
+  { name: "Autocannon", cost: 160, rarity: "Rare", category: "Heavy Weapons" },
+
+  { name: "Fighting Knife", cost: 10, rarity: "Common", category: "Close Combat" },
+  { name: "Flail", cost: 20, rarity: "Common", category: "Close Combat" },
+  { name: "Maul (Club)", cost: 10, rarity: "Common", category: "Close Combat" },
+  { name: "Axe", cost: 10, rarity: "Common", category: "Close Combat" },
+  { name: "Chainsword", cost: 25, rarity: "Common", category: "Close Combat" },
+  { name: "Power Sword", cost: 45, rarity: "Rare", category: "Close Combat" },
+  { name: "Power Hammer", cost: 45, rarity: "Rare", category: "Close Combat" },
+  { name: "Shock Stave", cost: 25, rarity: "Common", category: "Close Combat" },
+  { name: "Chain Glaive", cost: 30, rarity: "Rare", category: "Close Combat" },
+  { name: "Two-handed Hammer", cost: 35, rarity: "Common", category: "Close Combat" },
+  { name: "Servo Claw", cost: 35, rarity: "Rare", category: "Close Combat" },
+  { name: "Stiletto Knife", cost: 20, rarity: "Rare", category: "Close Combat" },
+
+  { name: "Flak Armour", cost: 10, rarity: "Common", category: "Armour" },
+  { name: "Mesh Armour", cost: 15, rarity: "Common", category: "Armour" },
+  { name: "Carapace Armour (Light)", cost: 80, rarity: "Rare", category: "Armour" },
+  { name: "Carapace Armour (Heavy)", cost: 100, rarity: "Rare", category: "Armour" },
+  { name: "Armoured Undersuit", cost: 25, rarity: "Common", category: "Armour" },
+  { name: "Hazard Suit", cost: 10, rarity: "Common", category: "Armour" },
+
+  { name: "Frag Grenades", cost: 30, rarity: "Common", category: "Grenades" },
+  { name: "Krak Grenades", cost: 45, rarity: "Rare", category: "Grenades" },
+  { name: "Smoke Grenades", cost: 15, rarity: "Common", category: "Grenades" },
+  { name: "Photon Flash Grenades", cost: 15, rarity: "Rare", category: "Grenades" },
+  { name: "Incendiary Charges", cost: 40, rarity: "Rare", category: "Grenades" },
+  { name: "Gas Grenades (Choke)", cost: 50, rarity: "Rare", category: "Grenades" },
+  { name: "Gas Grenades (Scare)", cost: 45, rarity: "Rare", category: "Grenades" },
+  { name: "Stun Grenades", cost: 25, rarity: "Common", category: "Grenades" },
+  { name: "Blasting Charges", cost: 35, rarity: "Common", category: "Grenades" },
+  { name: "Melta Bombs", cost: 60, rarity: "Rare", category: "Grenades" },
+
+  { name: "Bio-scanner", cost: 30, rarity: "Rare", category: "Wargear" },
+  { name: "Drop Rig", cost: 10, rarity: "Common", category: "Wargear" },
+  { name: "Filter Plugs", cost: 10, rarity: "Common", category: "Wargear" },
+  { name: "Grapnel Launcher", cost: 25, rarity: "Rare", category: "Wargear" },
+  { name: "Grav Chute", cost: 40, rarity: "Rare", category: "Wargear" },
+  { name: "Infra-sight", cost: 40, rarity: "Rare", category: "Wargear" },
+  { name: "Photo-goggles", cost: 35, rarity: "Common", category: "Wargear" },
+  { name: "Respirator", cost: 15, rarity: "Common", category: "Wargear" },
+  { name: "Servo Harness (Partial)", cost: 130, rarity: "Rare", category: "Wargear" },
+  { name: "Skinblade", cost: 10, rarity: "Common", category: "Wargear" },
+  { name: "Strip Kit", cost: 15, rarity: "Common", category: "Wargear" },
+  { name: "Telescopic Sight", cost: 25, rarity: "Rare", category: "Wargear" },
+  { name: "Web Solvent", cost: 20, rarity: "Rare", category: "Wargear" },
+
+  { name: "Medipack", cost: 30, rarity: "Common", category: "Chems & Consumables" },
+  { name: "Stimm-slug Stash", cost: 25, rarity: "Rare", category: "Chems & Consumables" },
+  { name: "Frenzon", cost: 30, rarity: "Illegal", category: "Chems & Consumables" },
+  { name: "Ghast", cost: 30, rarity: "Illegal", category: "Chems & Consumables" },
+  { name: "Slaught", cost: 20, rarity: "Illegal", category: "Chems & Consumables" },
+  { name: "Kalma", cost: 15, rarity: "Illegal", category: "Chems & Consumables" },
+  { name: "Obscura", cost: 30, rarity: "Illegal", category: "Chems & Consumables" },
+  { name: "Stinger Mould", cost: 75, rarity: "Rare", category: "Chems & Consumables" },
+  { name: "Isotropic Fuel Rod", cost: 20, rarity: "Common", category: "Chems & Consumables" },
+  { name: "Wild Snake", cost: 10, rarity: "Common", category: "Chems & Consumables" },
+  { name: "Second Best", cost: 10, rarity: "Common", category: "Chems & Consumables" },
+];
+
+// =============================================================================
+// STATE (localStorage)
+// =============================================================================
+
+let currentWeek = 1;
+let editMode = false;
+
+const LS_KEY = 'exploratores_state';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function saveState(state) {
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+
+function getWS(wk) {
+  return loadState()[wk] || {};
+}
+
+function setWS(wk, ws) {
+  const s = loadState();
+  if (Object.keys(ws).length === 0) delete s[wk];
+  else s[wk] = ws;
+  saveState(s);
+}
+
+// =============================================================================
+// PRNG
+// =============================================================================
+
+function mulberry32(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function seededShuffle(arr, rng) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// =============================================================================
+// STOCK
+// =============================================================================
+
+function autoGen(wk, rc) {
+  const seed = wk * 7919 + 31337 + (rc || 0) * 104729;
+  const rng = mulberry32(seed);
+  const w = [];
+  for (const it of ITEMS) {
+    let n = CONFIG.commonWeight;
+    if (it.rarity === "Rare") n = CONFIG.rareWeight;
+    if (it.rarity === "Illegal") n = CONFIG.illegalWeight;
+    for (let i = 0; i < n; i++) w.push(it);
+  }
+  const sh = seededShuffle(w, rng);
+  const picked = []; const seen = new Set();
+  for (const it of sh) {
+    if (seen.has(it.name)) continue;
+    seen.add(it.name);
+    picked.push({ ...it });
+    if (picked.length >= CONFIG.stockPerWeek) break;
+  }
+  return picked;
+}
+
+function getStock(wk) {
+  const ws = getWS(wk);
+  if (ws.override) {
+    return { items: ws.override, soldOut: ws.soldOut || [], modified: true, rc: ws.rc || 0 };
+  }
+  let items = autoGen(wk, ws.rc || 0);
+  if (ws.added) {
+    for (const a of ws.added) {
+      if (!items.find(i => i.name === a.name)) items.push(a);
+    }
+  }
+  const rm = new Set(ws.removed || []);
+  items = items.filter(i => !rm.has(i.name));
+  const modified = (ws.rc > 0) || (ws.added && ws.added.length) || (ws.removed && ws.removed.length);
+  return { items, soldOut: ws.soldOut || [], modified, rc: ws.rc || 0 };
+}
+
+// =============================================================================
+// ACTIONS
+// =============================================================================
+
+function rerollWeek() {
+  const ws = getWS(currentWeek);
+  ws.rc = (ws.rc || 0) + 1;
+  delete ws.override; delete ws.added; delete ws.removed;
+  ws.soldOut = [];
+  setWS(currentWeek, ws);
+  render();
+}
+
+function resetWeek() {
+  setWS(currentWeek, {});
+  render();
+}
+
+function removeItem(name) {
+  const ws = getWS(currentWeek);
+  if (ws.override) {
+    ws.override = ws.override.filter(i => i.name !== name);
+  } else {
+    if (!ws.removed) ws.removed = [];
+    if (!ws.removed.includes(name)) ws.removed.push(name);
+  }
+  if (ws.soldOut) ws.soldOut = ws.soldOut.filter(n => n !== name);
+  setWS(currentWeek, ws);
+  render();
+}
+
+function toggleSoldOut(name) {
+  const ws = getWS(currentWeek);
+  if (!ws.soldOut) ws.soldOut = [];
+  const idx = ws.soldOut.indexOf(name);
+  if (idx >= 0) ws.soldOut.splice(idx, 1);
+  else ws.soldOut.push(name);
+  setWS(currentWeek, ws);
+  render();
+}
+
+function addSelectedItem() {
+  const sel = document.getElementById('addItemSelect');
+  if (!sel.value) return;
+  const item = ITEMS.find(i => i.name === sel.value);
+  if (!item) return;
+  const ws = getWS(currentWeek);
+  if (ws.override) {
+    if (!ws.override.find(i => i.name === item.name)) ws.override.push({ ...item });
+  } else {
+    if (ws.removed) ws.removed = ws.removed.filter(n => n !== item.name);
+    if (!ws.added) ws.added = [];
+    if (!ws.added.find(i => i.name === item.name)) ws.added.push({ ...item });
+  }
+  setWS(currentWeek, ws);
+  sel.value = '';
+  render();
+}
+
+// =============================================================================
+// EXPORT / IMPORT
+// =============================================================================
+
+function showExport() {
+  const json = JSON.stringify(loadState(), null, 2);
+  document.getElementById('modalContent').innerHTML = `
+    <h3>EXPORT STATE</h3>
+    <p>Copy this JSON. Share it with your group or commit it alongside the HTML file.
+    To sync state: one person exports, others import.</p>
+    <textarea id="exportData" readonly>${json}</textarea>
+    <div class="modal-buttons">
+      <button onclick="navigator.clipboard.writeText(document.getElementById('exportData').value)">COPY</button>
+      <button onclick="closeModal()">CLOSE</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function showImport() {
+  document.getElementById('modalContent').innerHTML = `
+    <h3>IMPORT STATE</h3>
+    <p>Paste exported JSON below. This replaces all current overrides, sold-out markers, and reroll states.</p>
+    <textarea id="importData" placeholder="Paste JSON here..."></textarea>
+    <div class="modal-buttons">
+      <button class="danger" onclick="doImport()">IMPORT</button>
+      <button onclick="closeModal()">CANCEL</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function doImport() {
+  try {
+    const data = JSON.parse(document.getElementById('importData').value.trim());
+    saveState(data);
+    closeModal();
+    render();
+  } catch (e) { alert('Invalid JSON: ' + e.message); }
+}
+
+function closeModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('modalOverlay').classList.add('hidden');
+}
+
+// =============================================================================
+// RENDER
+// =============================================================================
+
+const CAT_ORDER = [
+  "Pistols", "Basic Weapons", "Special Weapons", "Heavy Weapons",
+  "Close Combat", "Armour", "Grenades", "Wargear", "Chems & Consumables"
+];
+
+function getCurrentWeek() {
+  const now = new Date();
+  const start = new Date(CONFIG.campaignStartDate);
+  const diff = Math.floor((now - start) / (7 * 86400000));
+  return Math.max(1, diff + 1);
+}
+
+function getWeekDates(wk) {
+  const s = new Date(CONFIG.campaignStartDate);
+  s.setDate(s.getDate() + (wk - 1) * 7);
+  const e = new Date(s); e.setDate(e.getDate() + 6);
+  const f = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return `${f(s)} \u2013 ${f(e)}`;
+}
+
+function changeWeek(d) { currentWeek = Math.max(1, currentWeek + d); render(); }
+
+function toggleEdit() { editMode = !editMode; render(); }
+
+function toggleCat(el) {
+  el.classList.toggle('collapsed');
+  el.nextElementSibling.classList.toggle('hidden');
+}
+
+function esc(s) { return s.replace(/'/g, "\\'"); }
+
+function render() {
+  const { items, soldOut, modified, rc } = getStock(currentWeek);
+
+  document.getElementById('weekLabel').textContent = `WEEK ${currentWeek}`;
+  document.getElementById('weekDate').textContent = getWeekDates(currentWeek);
+
+  const editBtn = document.getElementById('editToggle');
+  editBtn.classList.toggle('active', editMode);
+  editBtn.textContent = editMode ? 'EXIT EDIT' : 'EDIT MODE';
+  document.getElementById('rerollBtn').classList.toggle('hidden', !editMode);
+  document.getElementById('resetBtn').classList.toggle('hidden', !editMode);
+  document.getElementById('addPanel').classList.toggle('hidden', !editMode);
+
+  const notice = document.getElementById('overrideNotice');
+  if (modified) {
+    notice.classList.remove('hidden');
+    const parts = [];
+    if (getWS(currentWeek).override) parts.push('FULL OVERRIDE');
+    if (rc > 0) parts.push(`REROLLED ${rc}x`);
+    if (getWS(currentWeek).added?.length) parts.push('ITEMS ADDED');
+    if (getWS(currentWeek).removed?.length) parts.push('ITEMS REMOVED');
+    notice.textContent = parts.join(' \u00b7 ') || 'MODIFIED';
+  } else {
+    notice.classList.add('hidden');
+  }
+
+  const cc = items.filter(i => i.rarity === 'Common').length;
+  const rc2 = items.filter(i => i.rarity === 'Rare').length;
+  const ic = items.filter(i => i.rarity === 'Illegal').length;
+  const sc = soldOut.length;
+  document.getElementById('statusBar').innerHTML =
+    `<span>ITEMS: <span class="stat-val">${items.length}</span></span>` +
+    `<span>COMMON: <span class="stat-val">${cc}</span></span>` +
+    `<span>RARE: <span class="stat-val">${rc2}</span></span>` +
+    (ic ? `<span>ILLEGAL: <span class="stat-val">${ic}</span></span>` : '') +
+    (sc ? `<span>SOLD: <span class="stat-val">${sc}</span></span>` : '');
+
+  // Add dropdown
+  if (editMode) {
+    const sel = document.getElementById('addItemSelect');
+    const cur = new Set(items.map(i => i.name));
+    sel.innerHTML = '<option value="">— Add item to this week —</option>';
+    for (const cat of CAT_ORDER) {
+      const ci = ITEMS.filter(i => i.category === cat && !cur.has(i.name));
+      if (!ci.length) continue;
+      const g = document.createElement('optgroup');
+      g.label = cat;
+      for (const it of ci) {
+        const o = document.createElement('option');
+        o.value = it.name;
+        o.textContent = `${it.name} (${it.cost} cr, ${it.rarity})`;
+        g.appendChild(o);
+      }
+      sel.appendChild(g);
+    }
+  }
+
+  const cats = {};
+  for (const it of items) {
+    if (!cats[it.category]) cats[it.category] = [];
+    cats[it.category].push(it);
+  }
+
+  const display = document.getElementById('stockDisplay');
+  display.innerHTML = '';
+
+  for (const cat of CAT_ORDER) {
+    if (!cats[cat]) continue;
+    const ci = cats[cat].sort((a, b) => a.cost - b.cost);
+
+    const sec = document.createElement('div');
+    sec.className = 'category';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'category-header';
+    hdr.onclick = function() { toggleCat(this); };
+    hdr.innerHTML = `<h2>${cat}</h2><span class="category-count">${ci.length}</span><span class="category-toggle">&#9660;</span>`;
+
+    const list = document.createElement('div');
+    list.className = 'item-list';
+
+    for (const it of ci) {
+      const sold = soldOut.includes(it.name);
+      const row = document.createElement('div');
+      row.className = 'item-row' + (sold ? ' sold-out' : '') + (editMode ? ' has-actions' : '');
+      const rc3 = 'rarity-' + it.rarity.toLowerCase();
+
+      let actions = '';
+      if (editMode) {
+        actions = `<div class="item-actions">
+          <button class="small${sold ? ' active' : ''}" onclick="event.stopPropagation();toggleSoldOut('${esc(it.name)}')">${sold ? 'UNSELL' : 'SOLD'}</button>
+          <button class="small danger" onclick="event.stopPropagation();removeItem('${esc(it.name)}')">&#10005;</button>
+        </div>`;
+      }
+
+      row.innerHTML = `
+        <span class="item-name">${it.name}${sold ? ' (SOLD)' : ''}</span>
+        <span class="item-rarity ${rc3}">${it.rarity}</span>
+        <span class="item-cost">${it.cost} cr</span>
+        ${actions}
+      `;
+      list.appendChild(row);
+    }
+
+    sec.appendChild(hdr);
+    sec.appendChild(list);
+    display.appendChild(sec);
+  }
+
+  if (!items.length) {
+    display.innerHTML = '<div class="empty-msg">No supplies available. The Exploratores have nothing to trade.</div>';
+  }
+}
+
+currentWeek = getCurrentWeek();
+render();
+</script>
+
+</body>
+</html>
